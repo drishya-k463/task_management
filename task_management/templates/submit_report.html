@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submit Report | Task Management</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .form-container {
+      width: 100%;
+      max-width: 500px;
+      padding: 30px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .form-container h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+    .form-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="form-container">
+  <h2>Submit Report</h2>
+
+  <form method="POST">
+    {% csrf_token %}
+
+    <div class="mb-3">
+      <label for="task" class="form-label">Task</label>
+      <select name="task" id="task" class="form-select" required>
+        <option value="" disabled selected>---------</option>
+        {% for t in form.fields.task.queryset %}
+          <option value="{{ t.id }}">{{ t.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label for="worked_hours" class="form-label">Worked Hours</label>
+      <input type="number" step="0.1" name="worked_hours" id="worked_hours" class="form-control" placeholder="Enter worked hours" required>
+    </div>
+
+    <div class="mb-3">
+      <label for="details" class="form-label">Details</label>
+      <textarea name="details" id="details" class="form-control" rows="4" placeholder="Enter report details" required></textarea>
+    </div>
+
+    <div class="form-buttons">
+      <a href="{% url 'user_dashboard' %}" class="btn btn-secondary">Back</a>
+      <button type="submit" class="btn btn-primary">Submit</button>
+    </div>
+
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

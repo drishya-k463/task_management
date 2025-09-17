@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Tasks | Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #f0f2f5; padding: 30px; min-height: 100vh; }
+    .container-custom { max-width: 900px; margin: auto; background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+    h1 { margin-bottom: 20px; }
+    .top-buttons a { margin-right: 10px; }
+    table { margin-top: 30px; }
+    .card-header { font-weight: bold; }
+  </style>
+</head>
+<body>
+<div class="container-custom">
+
+  <h1>Manage Tasks</h1>
+  <div class="top-buttons mb-4">
+    {% if request.user.role == "superadmin" %}
+      <a href="{% url 'superadmin_dashboard' %}" class="btn btn-secondary">Back</a>
+    {% elif request.user.role == "admin" %}
+      <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Back</a>
+    {% endif %}
+    <a href="{% url 'logout' %}" class="btn btn-danger">Logout</a>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header bg-primary text-white">Create Task</div>
+    <div class="card-body">
+      <form method="POST">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="title" class="form-label">Title</label>
+          <input type="text" name="title" class="form-control" id="title" placeholder="Enter task title" required>
+        </div>
+        <div class="mb-3">
+          <label for="description" class="form-label">Description</label>
+          <textarea name="description" id="description" class="form-control" rows="4" placeholder="Enter task description"></textarea>
+        </div>
+        <div class="mb-3">
+          <label for="assigned_to" class="form-label">Assign To</label>
+          <select name="assigned_to" id="assigned_to" class="form-select" required>
+            <option value="" disabled selected>---------</option>
+            {% for u in users %}
+            <option value="{{ u.id }}">{{ u.username }} ({{ u.role }})</option>
+            {% endfor %}
+          </select>
+
+        </div>
+        <div class="mb-3">
+          <label for="status" class="form-label">Status</label>
+          <select name="status" id="status" class="form-select" required>
+            <option value="Pending" selected>Pending</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Create Task</button>
+      </form>
+    </div>
+  </div>
+
+  <h2>Existing Tasks</h2>
+  <table class="table table-striped table-bordered">
+    <thead class="table-dark">
+      <tr>
+        <th>Title</th>
+        <th>Description</th>
+        <th>Assigned To</th>
+        <th>Assigned By</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in tasks %}
+      <tr>
+        <td>{{ t.title }}</td>
+        <td>{{ t.description }}</td>
+        <td>{{ t.assigned_to.username }}</td>
+        <td>{{ t.assigned_by.username }}</td>
+        <td>{{ t.status }}</td>
+        <td>
+          <a href="{% url 'task_reports' t.id %}" class="btn btn-sm btn-info">Reports</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6" class="text-center text-muted">No tasks found</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
